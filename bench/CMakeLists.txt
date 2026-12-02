@@ -16,6 +16,13 @@ target_include_directories(mppi_bench PRIVATE
 if(ENABLE_CUDA)
   target_link_libraries(mppi_bench PRIVATE mppi_cuda)
   target_compile_definitions(mppi_bench PRIVATE MPPI_BENCH_WITH_CUDA)
+  # main.cpp is compiled by nvcc, which does not inherit the C++ OpenMP flags.
+  # Without -fopenmp reaching the host compiler, _OPENMP stays undefined and
+  # the cpu_omp backend reports itself as unavailable.
+  if(OpenMP_CXX_FOUND)
+    target_compile_options(mppi_bench PRIVATE
+      $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=${OpenMP_CXX_FLAGS}>)
+  endif()
 endif()
 
 if(OpenMP_CXX_FOUND)
