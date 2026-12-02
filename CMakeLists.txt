@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-option(ENABLE_CUDA "Build CUDA kernels (requires nvcc; targets Jetson Orin sm_87)" OFF)
+option(ENABLE_CUDA "Build CUDA kernels (requires nvcc; defaults to Jetson Orin sm_87)" OFF)
 
 if(ENABLE_CUDA)
   include(CheckLanguage)
@@ -16,7 +16,11 @@ if(ENABLE_CUDA)
   enable_language(CUDA)
   set(CMAKE_CUDA_STANDARD 20)
   set(CMAKE_CUDA_STANDARD_REQUIRED ON)
-  set(CMAKE_CUDA_ARCHITECTURES "87-real;87-virtual")
+  # Default is the Orin (sm_87). Override on the command line for other GPUs,
+  # e.g. -DCMAKE_CUDA_ARCHITECTURES=75-real;75-virtual for a Colab T4.
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES "87-real;87-virtual")
+  endif()
   # cuBLAS for the S2.3 weighted-noise Sgemv; CUB is header-only and ships
   # with the toolkit.
   find_package(CUDAToolkit REQUIRED)
