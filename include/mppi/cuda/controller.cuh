@@ -179,6 +179,13 @@ class GpuController {
     d_emit_.download(u_out.data(), M);
   }
 
+  // Overwrites the nominal sequence and iteration counter so a parity test can
+  // compare one step against the CPU from identical inputs. Test use only.
+  void set_nominal_for_test(const std::vector<Scalar>& u, std::uint32_t iteration) {
+    d_u_.upload(u.data(), u.size());
+    iteration_ = iteration;
+  }
+
   // Reads the current nominal sequence back to the host. Diagnostics and
   // parity tests only — this synchronizes, so keep it out of timed loops.
   std::vector<Scalar> nominal_sequence() const {

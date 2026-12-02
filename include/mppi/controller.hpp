@@ -115,6 +115,14 @@ class Controller {
   const std::vector<Scalar>& nominal_sequence() const {
     return u_;
   }
+
+  // Diagnostics and parity tests only. Overwrites the nominal sequence and the
+  // iteration counter (which feeds the Philox counter) so two backends can be
+  // compared on one step from identical inputs.
+  void set_nominal_for_test(const std::vector<Scalar>& u, std::uint32_t iteration) {
+    u_ = u;
+    iteration_ = iteration;
+  }
   const std::vector<Scalar>& rollout_costs() const {
     return costs_;
   }
