@@ -42,6 +42,12 @@ mkdir -p "$(dirname "$OUT")"
   else
     echo "nvcc: not present"
   fi
+  # Off a Jetson there is no jetson_clocks, so record what the GPU was doing
+  # at the start of the run. Desktop clocks boost and throttle; the numbers
+  # are only comparable when these are on record.
+  if command -v nvidia-smi > /dev/null 2>&1; then
+    echo "gpu: $(nvidia-smi --query-gpu=name,driver_version,clocks.sm,clocks.max.sm,temperature.gpu --format=csv,noheader | head -1)"
+  fi
   if [ -f /etc/nv_tegra_release ]; then
     echo "l4t: $(head -1 /etc/nv_tegra_release)"
   fi
